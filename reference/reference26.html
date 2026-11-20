@@ -121,9 +121,21 @@
           <br/>
             If `car' of <b>clause</b> is else
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clauses</b> is =&gt;, evaluate `caddr' of <b>clause</b> and apply it to the operands,
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the operands,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+          <br/>
+            If `car' of <b>clause</b> is do
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the operands,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;and go to the next <b>clause</b>.   
           <br/>
             If the operands match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
           <br/>
@@ -259,9 +271,21 @@
           <br/>
             If `car' of <b>clause</b> is else
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clauses</b> is =&gt;, evaluate `caddr' of <b>clause</b> and apply it to the operands,
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the operands,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+          <br/>
+            If `car' of <b>clause</b> is do
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the operands,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;and go to the next <b>clause</b>.   
           <br/>
             If the operands match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
           <br/>
@@ -329,9 +353,21 @@
           <br/>
             If `car' of <b>clause</b> is else
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clauses</b> is =&gt;, evaluate `caddr' of <b>clause</b> and apply it to the arguments,
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the arguments,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+          <br/>
+            If `car' of <b>clause</b> is do
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the operands,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;and go to the next <b>clause</b>.   
           <br/>
             If the arguments match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
           <br/>
@@ -367,7 +403,7 @@
       </h3>
       <ul>
         <li>
-          (<b>match</b> value . clauses)
+          (<b>match</b> expr . clauses)
           <br/>
             (type macro)
           <br/>
@@ -387,21 +423,33 @@
           <br/>
             &nbsp;
           <br/>
-            (derivation (wrap (caseVau . clauses)))
+            (derivation (list (cons 'case\ (map (\ ((a . b)) (list* (if (member?* a 'else 'do) a (list a)) b)) clauses)) exp))
           <br/>
             &nbsp;
           <br/>
-            Evaluates <b>value</b> and go through the <b>clauses</b> in order.
+            Evaluates <b>expr</b> and go through the <b>clauses</b> in order.
           <br/>
             If <b>clauses</b> is #null return #inert.
           <br/>
             If `car' of <b>clause</b> is else
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clauses</b> is =&gt;, evaluate `caddr' of <b>clause</b> and apply it to the arguments,
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
           <br/>
-            &nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the value of <b>expr</b>,
           <br/>
-            If <b>value</b> match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'.
+          <br/>
+            If `car' of <b>clause</b> is do
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;if the `cadr' of <b>clause</b> is =&gt;,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;evaluate `caddr' of <b>clause</b> and apply it to the value of <b>expr</b>,
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;otherwise evaluate <b>forms</b> as an implicit `begin'
+          <br/>
+            &nbsp;&nbsp;&nbsp;&nbsp;and go to the next <b>clause</b>.   
+          <br/>
+            If value of <b>expr</b> match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
           <br/>
             Otherwise go to the next <b>clause</b>.
         </li>

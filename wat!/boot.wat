@@ -2466,8 +2466,14 @@
    |Return a multi-armed vau operator, when applied go through the <b>clauses</b> in order.
    |If <b>clauses</b> is #null return #inert.
    |If `car' of <b>clause</b> is else
-   |  if the `cadr' of <b>clauses</b> is =>, evaluate `caddr' of <b>clause</b> and apply it to the operands,
-   |  otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the operands,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |If `car' of <b>clause</b> is do
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the operands,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'
+   |  and go to the next <b>clause</b>.   
    |If the operands match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
    |Otherwise go to the next <b>clause</b>.
    |#
@@ -2476,14 +2482,14 @@
       (unless (null? clauses)
         (let1 (((dt . forms) . clauses) clauses)
           (if (== dt 'else)
-            (if (== (car forms) '=>)
-              ((eval (cadr! forms) (if (ignore? ep) env (newEnv env ep env))) values)
-              (apply begin forms (if (ignore? ep) env (newEnv env ep env))) )
+              (if (== (car forms) '=>)
+                ((eval (cadr! forms) (if (ignore? ep) env (newEnv env ep env))) values)
+                (apply begin forms (if (ignore? ep) env (newEnv env ep env))) )
             (== dt 'do) ; per eseguire codice prima o fra delle clausole!
               (then
                 (if (== (car forms) '=>)
-                  ((eval (cadr! forms) env) values)
-                  (apply begin forms env) )
+                  ((eval (cadr! forms) (if (ignore? ep) env (newEnv env ep env))) values)
+                  (apply begin forms (if (ignore? ep) env (newEnv env ep env))) )
                 (loop clauses) )
             (let1 (env+ (newEnv env))
               (if (bind? env+ dt values)
@@ -2563,8 +2569,14 @@
    |Return a multi-armed macro operator, when applied go through the <b>clauses</b> in order.
    |If <b>clauses</b> is #null return #inert.
    |If `car' of <b>clause</b> is else
-   |  if the `cadr' of <b>clauses</b> is =>, evaluate `caddr' of <b>clause</b> and apply it to the operands,
-   |  otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the operands,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |If `car' of <b>clause</b> is do
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the operands,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'
+   |  and go to the next <b>clause</b>.   
    |If the operands match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
    |Otherwise go to the next <b>clause</b>.
    |#
@@ -2603,8 +2615,14 @@
    |Return a multi-armed \ function, when applied go through the <b>clauses</b> in order.
    |If <b>clauses</b> is #null return #inert.
    |If `car' of <b>clause</b> is else
-   |  if the `cadr' of <b>clauses</b> is =>, evaluate `caddr' of <b>clause</b> and apply it to the arguments,
-   |  otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the arguments,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |If `car' of <b>clause</b> is do
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the operands,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'
+   |  and go to the next <b>clause</b>.   
    |If the arguments match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
    |Otherwise go to the next <b>clause</b>.
    |#
@@ -2629,7 +2647,7 @@
 (assert ((case\ #: String ((a) (+ a 1)) (else 0)) 1) Error :type 'type :datum 2 :expected 'String)
 
 (defMacro (match exp . clauses)
-  #|($nm value . clauses)
+  #|($nm expr . clauses)
    |(type macro)
    |
    |(syntax clauses (clause . clauses))
@@ -2639,17 +2657,23 @@
    |(syntax clause (else . forms))
    |(syntax clause (else => apv1))
    |
-   |(derivation (wrap (caseVau . clauses)))
+   |(derivation (list (cons 'case\ (map (\ ((a . b)) (list* (if (member?* a 'else 'do) a (list a)) b)) clauses)) exp))
    |
-   |Evaluates <b>value</b> and go through the <b>clauses</b> in order.
+   |Evaluates <b>expr</b> and go through the <b>clauses</b> in order.
    |If <b>clauses</b> is #null return #inert.
    |If `car' of <b>clause</b> is else
-   |  if the `cadr' of <b>clauses</b> is =>, evaluate `caddr' of <b>clause</b> and apply it to the arguments,
-   |  otherwise evaluate <b>forms</b> as an implicit `begin'.
-   |If <b>value</b> match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the value of <b>expr</b>,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'.
+   |If `car' of <b>clause</b> is do
+   |  if the `cadr' of <b>clause</b> is =>,
+   |    evaluate `caddr' of <b>clause</b> and apply it to the value of <b>expr</b>,
+   |    otherwise evaluate <b>forms</b> as an implicit `begin'
+   |  and go to the next <b>clause</b>.   
+   |If value of <b>expr</b> match the <b>definiendTree</b> evaluate <b>forms</b> as an implicit `begin' into resulting <b>environment</b>.
    |Otherwise go to the next <b>clause</b>.
    |#
-  (list (cons 'case\ (map (\ ((a . b)) (list* (if (== a 'else) a (list a)) b)) clauses)) exp) )
+  (list (cons 'case\ (map (\ ((a . b)) (list* (if (|| (== a 'else) (== a 'do)) a (list a)) b)) clauses)) exp) )
 
 (assert (match '(1 2 3) ((a) 1) ((a b) 2) (else 3)) 3)
 (assert (match   '(1 2) ((a) 1) ((a b) 2) (else 3)) 2)
