@@ -1394,6 +1394,7 @@ public class Vm {
 			var body = o.cdr();
 			return new Apv(
 				new Combinable() {
+					{ arity = vlen; }
 					public Object combine(Env de, List o) { return combine(null, de, o); }
 					public Object combine(Resumption r, Env de, List o) {
 						var vals = o == null ? apply(a-> { if (boxDft != null) fill(a, boxDft); return a; }, new Object[vlen]) : array(o);
@@ -1426,9 +1427,11 @@ public class Vm {
 							for (int i=0; i<vlen; i+=1) if (ndvs[i] instanceof DVar dvar) dvar.value = olds[i];
 						}
 					}
-					@Override public String toString() { return "{%DOpv " + o.car + eIfnull(body, ()-> " " + apply(s-> s.substring(1, s.length()-1), Vm.this.toString(body))) + "}"; }
+					@Override public String toString() { return "{%DVOpv " + o.car + eIfnull(body, ()-> " " + apply(s-> s.substring(1, s.length()-1), Vm.this.toString(body))) + "}"; }
 				}
-			);
+			){
+				@Override public String toString() { return "{%DV\\ " + o.car + eIfnull(body, ()-> " " + apply(s-> s.substring(1, s.length()-1), Vm.this.toString(body))) + "}"; }
+			};
 		}
 		public String toString() { return "%DV\\"; }
 	}
@@ -2480,6 +2483,7 @@ public class Vm {
 				"%newDVar", wrap(new JFun("%NewDVar", list(0, 1), (n,o)-> checkR(n, o, 0, 1), (l,o)-> new DVar(l == 0 ? boxDft : o.car))),
 				"%dVal", wrap(new JFun("%DVal", list(1, 2), (n,o)-> checkR(n, o, 1, 2, DVar.class), (l,o)-> apply(dv-> l == 1 ? dv.value : (dv.value=o.car(1)), o.<DVar>car()) )),
 				"%dv\\", new DVLambda(),
+				//"%dv\\", new Apv(new DVOpv()),
 				// Errors
 				"%rootPrompt", rootPrompt,
 				"%error", wrap(new JFun("%Error", (ArgsList) o-> at("error").apply(cons(this, o)))),
@@ -2555,7 +2559,7 @@ public class Vm {
 				"%'", opv(vmEnv, "(arg) #ignore arg"),
 				"%`", opv(vmEnv, "(arg) #ignore arg"),
 				"%´", opv(vmEnv, "(arg) #ignore arg"),
-				"%\\", opv(vmEnv, "(pt . forms) env (%wrap (%eval (%list* %vau pt #ignore forms) env))"),
+				"%\\", opv(vmEnv, "(pt . forms) env (%wrap (%eval (%list* '%vau pt #ignore forms) env))"),
 				// Extra
 				"vm", this,
 				"%test", test,

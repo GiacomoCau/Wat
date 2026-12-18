@@ -4152,10 +4152,10 @@
  |(syntax symbols (symbol . symbols))
  |
  |(derivation
- |  (vau (var* . forms) #ignore
- |    (wrau val* env
+ |  (vau (var* . forms) env
+ |    (wrau val* denv
  |        (def\ (ckdvar var)
- |          (def lkp (@get env var))
+ |          (def lkp (@get denv var))
  |          (def ndv (.value lkp))
  |          ;(if (or (and (null? forms) (null? ndv)) (type? ndv DVar)) ndv
  |          ;  (error ($ "not " (if (null? forms) "null or " "") "a dynamic value: " var)) )
@@ -4163,7 +4163,7 @@
  |            (error ($ "not " (if (null? forms) "unbound or " "") "a dynamic value: " var)) ))
  |        (def ndv* (map ckdvar var*))
  |        (unless (null? forms) (def old* (map (\ (ndv) (if (null? ndv) ndv (ndv))) ndv*)))
- |        (forEach (\ (ndv var val) (if (type? ndv DVar) (ndv val) (env var (newDVar val)) )) ndv* var* (if (null? val*) (map (\ (var) (boxDft)) var*) val*))
+ |        (forEach (\ (ndv var val) (if (type? ndv DVar) (ndv val) (denv var (newDVar val)) )) ndv* var* (if (null? val*) (map (\ (var) (boxDft)) var*) val*))
  |        (unless (null? forms)
  |          (atEnd
  |            (forEach (\ (ndv old) (ndv old)) ndv* old*)  
